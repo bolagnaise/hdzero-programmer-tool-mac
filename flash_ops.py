@@ -7,6 +7,7 @@ from PyQt6.QtCore import QThread, pyqtSignal
 
 HDZERO_MAX = 64 * 1024
 FLASH_SIZE_BYTES = 1024 * 1024  # 1 MiB (W25Q80)
+FLASH_CHIP = "W25Q80RV"
 
 FLASHROM_PATHS = [
     "/opt/homebrew/bin/flashrom",
@@ -70,7 +71,7 @@ class FlashWorker(QThread):
 
             # Fase: flasheando
             self.status.emit("Wait - Flashing")
-            cmd = f'{self.flashrom} -p ch341a_spi -w "{padded}"'
+            cmd = f'{self.flashrom} -p ch341a_spi -c "{FLASH_CHIP}" -w "{padded}"'
             self.log.emit("\n== Flash (1 prompt) ==\n")
             self.log.emit(f"→ {cmd}\n")
             r = run_admin(cmd)
@@ -98,7 +99,7 @@ class BackupWorker(QThread):
     def run(self):
         try:
             from flash_ops import run_admin
-            cmd = f'{self.flashrom} -p ch341a_spi -r "{self.out}"'
+            cmd = f'{self.flashrom} -p ch341a_spi -c "{FLASH_CHIP}" -r "{self.out}"'
             self.log.emit(f"→ {cmd}\n")
             r = run_admin(cmd)
             self.log.emit(r.stdout)
